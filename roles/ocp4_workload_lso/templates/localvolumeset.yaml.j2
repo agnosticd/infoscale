@@ -1,0 +1,28 @@
+---
+apiVersion: local.storage.openshift.io/v1alpha1
+kind: LocalVolumeSet
+metadata:
+  name: local-disks
+  namespace: {{ ocp4_workload_lso_namespace }}
+spec:
+  storageClassName: {{ ocp4_workload_lso_storage_class_name }}
+  volumeMode: {{ ocp4_workload_lso_volume_mode }}
+  deviceInclusionSpec:
+    deviceTypes:
+{% for device_type in ocp4_workload_lso_device_types %}
+    - {{ device_type }}
+{% endfor %}
+{% if ocp4_workload_lso_min_size | default('') | length > 0 %}
+    minSize: {{ ocp4_workload_lso_min_size }}
+{% endif %}
+{% if ocp4_workload_lso_max_size | default('') | length > 0 %}
+    maxSize: {{ ocp4_workload_lso_max_size }}
+{% endif %}
+  tolerations:
+{% for toleration in ocp4_workload_lso_tolerations %}
+  - key: {{ toleration.key }}
+    operator: {{ toleration.operator }}
+{% if toleration.effect is defined %}
+    effect: {{ toleration.effect }}
+{% endif %}
+{% endfor %}

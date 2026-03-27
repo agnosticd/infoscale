@@ -1,0 +1,71 @@
+---
+- name: Install Local Storage Operator
+  ansible.builtin.include_role:
+    name: install_operator
+  vars:
+    install_operator_action: install
+    install_operator_name: local-storage-operator
+    install_operator_namespace: "{{ ocp4_workload_lso_namespace }}"
+    install_operator_channel: "{{ ocp4_workload_lso_channel }}"
+    install_operator_catalog: redhat-operators
+    install_operator_automatic_install_plan_approval: >-
+      {{ ocp4_workload_lso_automatic_install_plan_approval }}
+    install_operator_starting_csv: "{{ ocp4_workload_lso_starting_csv }}"
+
+- name: Create LocalVolumeDiscovery
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'localvolumediscovery.yaml.j2') | from_yaml }}"
+
+- name: Wait for LocalVolumeDiscovery to report available disks
+  kubernetes.core.k8s_info:
+    api_version: local.storage.openshift.io/v1alpha1
+    kind: LocalVolumeDiscovery
+    name: auto-discover-devices
+    namespace: "{{ ocp4_workload_lso_namespace }}"
+  register: r_lvd
+  retries: "{{ ocp4_workload_lso_retries }}"
+  delay: "{{ ocp4_workload_lso_retry_delay }}"
+  until:
+  - r_lvd.resources | length > 0
+  - r_lvd.resources[0].status is defined
+  - r_lvd.resources[0].status.phase | default('') == 'Discovering'
+
+- name: Create LocalVolumeSet for discovered disks
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'localvolumeset.yaml.j2') | from_yaml }}"
+
+- name: Wait for StorageClass to be created
+  kubernetes.core.k8s_info:
+    api_version: storage.k8s.io/v1
+    kind: StorageClass
+    name: "{{ ocp4_workload_lso_storage_class_name }}"
+  register: r_sc
+  retries: "{{ ocp4_workload_lso_retries }}"
+  delay: "{{ ocp4_workload_lso_retry_delay }}"
+  until:
+  - r_sc.resources | length > 0
+
+- name: Wait for PersistentVolumes to be created
+  when: ocp4_workload_lso_config | length > 0
+  kubernetes.core.k8s_info:
+    api_version: v1
+    kind: PersistentVolume
+    label_selectors:
+    - storage.openshift.com/owner-name=local-disks
+  register: r_pvs
+  retries: "{{ ocp4_workload_lso_retries }}"
+  delay: "{{ ocp4_workload_lso_retry_delay }}"
+  until:
+  - r_pvs.resources | length >= (ocp4_workload_lso_config | length)
+
+- name: Report LSO setup complete
+  agnosticd.core.agnosticd_user_info:
+    data:
+      lso_storage_class: "{{ ocp4_workload_lso_storage_class_name }}"
+      lso_pv_count: "{{ r_pvs.resources | default([]) | length }}"
+    msg: >-
+      Local Storage Operator installed.
+      StorageClass: {{ ocp4_workload_lso_storage_class_name }},
+      PVs created: {{ r_pvs.resources | default([]) | length }}

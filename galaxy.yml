@@ -1,0 +1,29 @@
+---
+namespace: agnosticd
+name: infoscale
+version: 0.1.0
+readme: README.md
+
+authors:
+- Judd Maltin <jmaltin@redhat.com>
+
+description: >-
+  Roles supporting InfoScale and local storage for OpenShift Virtualization labs.
+
+license:
+- GPL-2.0-or-later
+
+tags:
+- openshift
+- infoscale
+- local-storage
+- cnv
+
+dependencies: {}
+
+repository: https://github.com/agnosticd/infoscale
+documentation: https://github.com/agnosticd/infoscale
+homepage: https://github.com/agnosticd/infoscale
+issues: https://github.com/agnosticd/infoscale/issues
+
+build_ignore: []

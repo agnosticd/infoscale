@@ -1,0 +1,50 @@
+---
+become_override: false
+ocp_username: system:admin
+silent: false
+
+# The list of extra disk definitions from the cloud provider config.
+# Typically set to "{{ ai_control_plane_extra_disks }}" so the role
+# knows how many disks to expect during discovery.
+ocp4_workload_lso_config: []
+
+# Operator channel - "stable" tracks the current OCP version
+ocp4_workload_lso_channel: stable
+
+# Automatic InstallPlan approval
+ocp4_workload_lso_automatic_install_plan_approval: true
+
+# Set a specific starting CSV (leave empty for latest)
+ocp4_workload_lso_starting_csv: ""
+
+# Namespace for the LSO operator (do not change)
+ocp4_workload_lso_namespace: openshift-local-storage
+
+# StorageClass name created by the LocalVolumeSet
+ocp4_workload_lso_storage_class_name: local-disks
+
+# Volume mode: Filesystem or Block
+ocp4_workload_lso_volume_mode: Filesystem
+
+# Minimum disk size to include in discovery (e.g. "1Gi")
+# Set to empty string to include all available disks
+ocp4_workload_lso_min_size: "1Gi"
+
+# Maximum disk size to include (e.g. "100Gi")
+# Set to empty string for no upper limit
+ocp4_workload_lso_max_size: ""
+
+# Device types to include: disk, part, mpath, lvm
+ocp4_workload_lso_device_types:
+- disk
+
+# Tolerations for the local volume set (for SNO / control plane nodes)
+ocp4_workload_lso_tolerations:
+- key: node-role.kubernetes.io/master
+  operator: Exists
+- key: node-role.kubernetes.io/control-plane
+  operator: Exists
+
+# Number of retries waiting for operator CSV and disk discovery
+ocp4_workload_lso_retries: 30
+ocp4_workload_lso_retry_delay: 10

@@ -1,0 +1,17 @@
+---
+galaxy_info:
+  role_name: ocp4_workload_lso
+  author: Judd Maltin (jmaltin@redhat.com)
+  description: |
+    Installs the Local Storage Operator, discovers available disks,
+    and creates a LocalVolumeSet with a StorageClass to make extra
+    disks available as PersistentVolumes.
+  license: GPL-2.0-or-later
+  min_ansible_version: 2.9
+  platforms: []
+  galaxy_tags:
+  - ocp
+  - openshift
+  - local-storage
+  - lso
+dependencies: []

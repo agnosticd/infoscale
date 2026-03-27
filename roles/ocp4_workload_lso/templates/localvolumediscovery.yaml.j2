@@ -1,0 +1,15 @@
+---
+apiVersion: local.storage.openshift.io/v1alpha1
+kind: LocalVolumeDiscovery
+metadata:
+  name: auto-discover-devices
+  namespace: {{ ocp4_workload_lso_namespace }}
+spec:
+  tolerations:
+{% for toleration in ocp4_workload_lso_tolerations %}
+  - key: {{ toleration.key }}
+    operator: {{ toleration.operator }}
+{% if toleration.effect is defined %}
+    effect: {{ toleration.effect }}
+{% endif %}
+{% endfor %}
